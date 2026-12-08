@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Requires: base58, cryptography, dilithium-py (ML-DSA), SLH-DSA (slhdsa).
-# Falcon public keys are not generated: FIPS 206 defines no seeded KeyGen.
+# No Falcon test vectors are generated: FIPS 206 defines no seeded KeyGen.
 
 import hashlib
 import hmac
@@ -42,17 +42,23 @@ def keygen_seed(name, private_key):
                    for i in range(1, blocks + 1))
     return out[:length]
 
-def pq_publickey(name, private_key):
-    z = keygen_seed(name, private_key)
+def pq_keypair(name, z):
+    # (public key, private key) from key generation seed z, or None for Falcon.
     if name in ML_DSA:
-        return ML_DSA[name]._keygen_internal(z)[0]
+        return ML_DSA[name]._keygen_internal(z)
     if name in SLH_DSA:
+        # slh_keygen_internal(SK.seed, SK.prf, PK.seed), FIPS 205 Algorithm 18
         par = SLH_DSA[name]
         n = par.n
-        root = XMSS(par).node(z[:n], 0, par.h_m, z[2*n:], Address(par.d - 1, 0))
-        return z[2*n:] + root
+        sk_seed, sk_prf, pk_seed = z[:n], z[n:2*n], z[2*n:]
+        root = XMSS(par).node(sk_seed, 0, par.h_m, pk_seed, Address(par.d - 1, 0))
+        return (pk_seed + root, sk_seed + sk_prf + pk_seed + root)
     # Falcon: FIPS 206 defines no seeded KeyGen, so no public key is given.
     return None
+
+def pq_publickey(name, private_key):
+    kp = pq_keypair(name, keygen_seed(name, private_key))
+    return kp[0] if kp else None
 
 # mode 0 - compatible with BIP32 private derivation
 def seed2hdnode(seed, curve, modifier, curve_order):
@@ -189,27 +195,30 @@ def show_testvectors(name, curvenames, seedhex, derivationpath):
         show_testvector(name, curvename, seedhex, derivationpath)
 
 
-curvenames = ['secp256k1', 'nist256p1', 'ed25519', 'curve25519'];
-        
-show_testvectors("Test vector 1", curvenames,
-                 '000102030405060708090a0b0c0d0e0f',
-                 [privdev + 0, 1, privdev + 2, 2, 1000000000])
-show_testvectors("Test vector 2", curvenames,
-                 'fffcf9f6f3f0edeae7e4e1dedbd8d5d2cfccc9c6c3c0bdbab7b4b1aeaba8a5a29f9c999693908d8a8784817e7b7875726f6c696663605d5a5754514e4b484542',
-                 [0, privdev + 2147483647, 1, privdev + 2147483646, 2])
-            
-show_testvectors("Test derivation retry", ['nist256p1'],
-                 '000102030405060708090a0b0c0d0e0f',
-                 [privdev + 28578, 33941])
+if __name__ == '__main__':
+    curvenames = ['secp256k1', 'nist256p1', 'ed25519', 'curve25519'];
 
-show_testvectors("Test seed retry", ['nist256p1'],
-                 'a7305bc8df8d0951f0cb224c0e95d7707cbdf2c6ce7e8d481fec69c7ff5e9446',
-                 [])
+    show_testvectors("Test vector 1", curvenames,
+                     '000102030405060708090a0b0c0d0e0f',
+                     [privdev + 0, 1, privdev + 2, 2, 1000000000])
+    show_testvectors("Test vector 2", curvenames,
+                     'fffcf9f6f3f0edeae7e4e1dedbd8d5d2cfccc9c6c3c0bdbab7b4b1aeaba8a5a29f9c999693908d8a8784817e7b7875726f6c696663605d5a5754514e4b484542',
+                     [0, privdev + 2147483647, 1, privdev + 2147483646, 2])
 
-# Algorithms with large public keys: shorter paths, public key hashed.
-show_testvectors("Test vector 1", PQ_CURVES,
-                 '000102030405060708090a0b0c0d0e0f',
-                 [privdev + 0, 1, privdev + 2])
-show_testvectors("Test vector 2", PQ_CURVES,
-                 'fffcf9f6f3f0edeae7e4e1dedbd8d5d2cfccc9c6c3c0bdbab7b4b1aeaba8a5a29f9c999693908d8a8784817e7b7875726f6c696663605d5a5754514e4b484542',
-                 [0, privdev + 2147483647])
+    show_testvectors("Test derivation retry", ['nist256p1'],
+                     '000102030405060708090a0b0c0d0e0f',
+                     [privdev + 28578, 33941])
+
+    show_testvectors("Test seed retry", ['nist256p1'],
+                     'a7305bc8df8d0951f0cb224c0e95d7707cbdf2c6ce7e8d481fec69c7ff5e9446',
+                     [])
+
+    # Algorithms with large public keys: shorter paths, public key hashed.
+    # Falcon is omitted since its key generation is not reproducible.
+    vector_curves = list(ML_DSA) + list(SLH_DSA)
+    show_testvectors("Test vector 1", vector_curves,
+                     '000102030405060708090a0b0c0d0e0f',
+                     [privdev + 0, 1, privdev + 2])
+    show_testvectors("Test vector 2", vector_curves,
+                     'fffcf9f6f3f0edeae7e4e1dedbd8d5d2cfccc9c6c3c0bdbab7b4b1aeaba8a5a29f9c999693908d8a8784817e7b7875726f6c696663605d5a5754514e4b484542',
+                     [0, privdev + 2147483647])
