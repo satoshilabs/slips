@@ -1,0 +1,117 @@
+[
+  {
+    "description": "BIP 39 mnemonic (12 words)",
+    "mnemonic": "all all all all all all all all all all all all",
+    "public_part": "00",
+    "private_part": "0660cc198330660cc198330660cc1983",
+    "seed_identifier": "7db4931ea708c5af93da68700464a525"
+  },
+  {
+    "description": "BIP 39 mnemonic (24 words)",
+    "mnemonic": "legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth title",
+    "public_part": "00",
+    "private_part": "7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f",
+    "seed_identifier": "8b52bc25630b75c062acf5411a38ac57"
+  },
+  {
+    "description": "SLIP 39 share without sharing (128 bits)",
+    "shares": [
+      {
+        "mnemonic": "duckling enlarge academic academic agency result length solution fridge kidney coal piece deal husband erode duke ajar critical decision keyboard",
+        "public_part": "3e12000000",
+        "private_part": "11bc609d21747c49ba78c0701293e417",
+        "group_identifier": "6e2db5a3ed22666d9733dad2eb93cc31"
+      }
+    ],
+    "group_set_identifier": "88775376cc412aaa14f1fe374dfc2756",
+    "seed_identifier": "cf7d15acc35c963b77bb70ddef7b1c55"
+  },
+  {
+    "description": "SLIP 39 shares, single group 2-of-3 (128 bits)",
+    "shares": [
+      {
+        "mnemonic": "shadow pistol academic always adequate wildlife fancy gross oasis cylinder mustang wrist rescue view short owner flip making coding armed",
+        "public_part": "c86a200021",
+        "private_part": "08fb14b66e692e25dfe2edf53289ed62",
+        "group_identifier": "104e83830ac75d12ad45860aa3524486"
+      },
+      {
+        "mnemonic": "shadow pistol academic acid actress prayer class unknown daughter sweater depict flip twice unkind craft early superior advocate guest smoking",
+        "public_part": "c86a200001",
+        "private_part": "06ab48fef4bedc8ce58baeef0a73f76e",
+        "group_identifier": "104e83830ac75d12ad45860aa3524486"
+      }
+    ],
+    "group_set_identifier": "50a27df6a2008c6ba6b42825e351c527",
+    "seed_identifier": "c400368c41fcb1b39a9d1d77231e6ae0"
+  },
+  {
+    "description": "SLIP 39 shares, group threshold 2 (128 bits)",
+    "shares": [
+      {
+        "mnemonic": "eraser senior decision roster beard treat identify grumpy salt index fake aviation theater cubic bike cause research dragon emphasis counter",
+        "public_part": "4a32031301",
+        "private_part": "44e95c567b0b73d470f78e2cc4f206ee",
+        "group_identifier": "a1893603a96323ea489038b92a32b6fa"
+      },
+      {
+        "mnemonic": "eraser senior ceramic snake clay various huge numb argue hesitate auction category timber browser greatest hanger petition script leaf pickup",
+        "public_part": "4a32021342",
+        "private_part": "90f25bc998346d039203971999669e96",
+        "group_identifier": "7a7cd4a1bb9270cc96a0a104402c11d3"
+      },
+      {
+        "mnemonic": "eraser senior ceramic shaft dynamic become junior wrist silver peasant force math alto coal amazing segment yelp velvet image paces",
+        "public_part": "4a32021322",
+        "private_part": "fc119ebfe32da3d688dc1f26c22c7ffc",
+        "group_identifier": "7a7cd4a1bb9270cc96a0a104402c11d3"
+      },
+      {
+        "mnemonic": "eraser senior ceramic round column hawk trust auction smug shame alive greatest sheriff living perfect corner chest sled fumes adequate",
+        "public_part": "4a32021302",
+        "private_part": "9e6afad0e741c8c1c65b2785a942808a",
+        "group_identifier": "7a7cd4a1bb9270cc96a0a104402c11d3"
+      },
+      {
+        "mnemonic": "eraser senior decision smug corner ruin rescue cubic angel tackle skin skunk program roster trash rumor slush angel flea amazing",
+        "public_part": "4a32031341",
+        "private_part": "a0c12ed2cc2adeb32ccebec07a3c1b3a",
+        "group_identifier": "a1893603a96323ea489038b92a32b6fa"
+      }
+    ],
+    "group_set_identifier": "042bc632997300a91847467a048da6b1",
+    "seed_identifier": "3f90792a0ec488a8f42641b066d0478c"
+  },
+  {
+    "description": "SLIP 39 share without sharing (256 bits)",
+    "shares": [
+      {
+        "mnemonic": "theory painting academic academic armed sweater year military elder discuss acne wildlife boring employer fused large satoshi bundle carbon diagnose anatomy hamster leaves tracks paces beyond phantom capital marvel lips brave detect luck",
+        "public_part": "e3e8000000",
+        "private_part": "d772fee46424e100bec16d165f1fcc346d1e8d909da580f9f9f04ea5c788d212",
+        "group_identifier": "cc985f5613c0c89ad5a3b8f29773ec05"
+      }
+    ],
+    "group_set_identifier": "55e8bbe1df233065d3499b3732d23760",
+    "seed_identifier": "416c7692871c7e6f43352deccb33a8a4"
+  },
+  {
+    "description": "Extendable SLIP 39 shares, single group 2-of-3 (128 bits)",
+    "shares": [
+      {
+        "mnemonic": "enemy favorite academic acid cowboy phrase havoc level response walnut budget painting inside trash adjust froth kitchen learn tidy punish",
+        "public_part": "46d5000001",
+        "private_part": "a5a69aa82af0f8068a01d8e8c095ddf3",
+        "group_identifier": "2b73f6b116c3cd08556dc08b75dc06a5"
+      },
+      {
+        "mnemonic": "enemy favorite academic always academic sniff script carpet romp kind promise scatter center unfair training emphasis evening belong fake enforce",
+        "public_part": "46d5000021",
+        "private_part": "00d13191fb007cabfc4883edfa14552e",
+        "group_identifier": "2b73f6b116c3cd08556dc08b75dc06a5"
+      }
+    ],
+    "group_set_identifier": "557bc3cf8db55020ca36f332cc8f5c4c",
+    "seed_identifier": "0ce923368ac6aaf33842e2337994be51"
+  }
+]
