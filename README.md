@@ -1,7 +1,7 @@
 # SatoshiLabs Improvement Proposals
 
-SatoshiLabs projects need a way how to document their technical decisions and features.
-For some of them Bitcoin Improvement Proposal (BIP) is not a right place because
+SatoshiLabs projects need a way to document their technical decisions and features.
+For some of them Bitcoin Improvement Proposal (BIP) is not the right place because
 their range and implications are outside of the scope of Bitcoin and cryptocurrencies.
 
 SLIP repository is an extension to Bitcoin Improvement Proposal (BIP) process
@@ -29,6 +29,7 @@ Each SLIP should provide a concise technical specification of the feature and a 
 | [SLIP-0024](slip-0024.md) | Trezor payment request format                                         | Standard      | Draft    |
 | [SLIP-0025](slip-0025.md) | Key derivation for CoinJoin accounts                                  | Standard      | Draft    |
 | SLIP-0026                 | reserved (CoSi)                                                       | Standard      | Draft    |
+| [SLIP-0027](slip-0027.md) | Hierarchical key generation without public derivation                 | Standard      | Draft    |
 | [SLIP-0032](slip-0032.md) | Extended serialization format for BIP-32 wallets                      | Standard      | Draft    |
 | [SLIP-0039](slip-0039.md) | Shamir's Secret-Sharing for Mnemonic Codes                            | Standard      | Final    |
 | [SLIP-0044](slip-0044.md) | Registered coin types for BIP-0044                                    | Standard      | Active   |
