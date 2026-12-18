@@ -2007,5 +2007,31 @@
       "I": "d993838b9f154003006246cb4ff4401f",
       "SEED": "a7c81492dd11803681e9e42d316c133694bfaa3083fd3819"
     }
+  },
+  {
+    "description": "FALCON-DET-512",
+    "path": [
+      "SLIP-9999",
+      "0",
+      "FALCON-DET-512"
+    ],
+    "scheme": "FALCON-DET-512",
+    "input_values": {
+      "seed": "ee1c30a856c60fdedaa4f79790f6adfc8bcabee762a504f41902413e901eaf66"
+    },
+    "public_key_hash": "6f6fbb585c6a1bc78195517467921a90e4b89b4a6eafc393266b3d8547ed3912"
+  },
+  {
+    "description": "FALCON-DET-1024",
+    "path": [
+      "SLIP-9999",
+      "0",
+      "FALCON-DET-1024"
+    ],
+    "scheme": "FALCON-DET-1024",
+    "input_values": {
+      "seed": "b13289597f03cfe60960c8adb7c6d6ca5b0a6874839f53a9b9c626c288785718"
+    },
+    "public_key_hash": "e05aa1e1d71eccc3e1e57ddfe8d7117f59a3c80916d3d230fe8563094018fb21"
   }
 ]
