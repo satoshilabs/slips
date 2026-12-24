@@ -32,6 +32,7 @@ Each SLIP should provide a concise technical specification of the feature and a 
 | [SLIP-0027](slip-0027.md) | Hierarchical key generation without public derivation                 | Standard      | Draft    |
 | [SLIP-0032](slip-0032.md) | Extended serialization format for BIP-32 wallets                      | Standard      | Draft    |
 | [SLIP-0039](slip-0039.md) | Shamir's Secret-Sharing for Mnemonic Codes                            | Standard      | Final    |
+| [SLIP-0040](slip-0040.md) | Binary encoding for backup secrets                                    | Standard      | Draft    |
 | [SLIP-0044](slip-0044.md) | Registered coin types for BIP-0044                                    | Standard      | Active   |
 | [SLIP-0048](slip-0048.md) | Deterministic key hierarchy for Graphene-based networks               | Standard      | Active   |
 | [SLIP-0077](slip-0077.md) | Deterministic blinding key derivation for Confidential Transactions   | Standard      | Draft    |
