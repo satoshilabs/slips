@@ -6,8 +6,8 @@ additionally need:
 
     pip install dilithium-py==1.5.1 kyber-py==1.2.0 slh-dsa==0.2.5
 
-Public key hashes are generated for ML-DSA, ML-KEM and SLH-DSA. They are
-omitted for XMSS, XMSS^MT and LMS.
+Public key hashes are generated for ML-DSA, ML-KEM, SLH-DSA and ZPQ-B2SB-160.
+They are omitted for XMSS, XMSS^MT and LMS.
 
 Usage:
 
@@ -19,6 +19,7 @@ import hmac
 import itertools
 import json
 import re
+import struct
 
 # BIP 39 seed of the mnemonic "all all all all all all all all all all all all"
 # with an empty passphrase. Also the master secret of the SLIP 21 test vectors.
@@ -48,6 +49,7 @@ REGISTRY = [
     ),
     ("LMS_{SHA256,SHAKE}_M32_H{5,10,15,20,25}_W{1,2,4,8}", ["I", "SEED"], [16, 32]),
     ("LMS_{SHA256,SHAKE}_M24_H{5,10,15,20,25}_W{1,2,4,8}", ["I", "SEED"], [16, 24]),
+    ("ZPQ-B2SB-160-{REGULAR,HIGH-VOLUME}", ["K", "S"], [40, 20]),
 ]
 
 
@@ -95,13 +97,79 @@ def input_values(path, scheme):
     """Derives the input values of the key pair at the given path."""
     assert path.count(scheme) == 1
     input_labels, lengths = SCHEMES[scheme]
-    return {
-        label: key(node_at(path + [label]))[:length]
-        for label, length in zip(input_labels, lengths)
-    }
+    values = {}
+    for label, length in zip(input_labels, lengths):
+        # An input value longer than 32 bytes is derived in blocks.
+        blocks = [[str(i)] for i in range((length + 31) // 32)] if length > 32 else [[]]
+        values[label] = b"".join(key(node_at(path + [label] + b)) for b in blocks)[:length]
+    return values
 
 
 # Key generation of the schemes
+
+
+# ZPQ-B2SB-160 (ZIP 274): BLAKE2b-512 of the parameter block P, which ZIP 333
+# pins, and the heights of the top tree.
+BONSAI_PARAMETER_HASH = bytes.fromhex(
+    "edf0bd5e5b93b2839f6da2094599800ae7c964a6c3e366dc357a8a1d2bce8907"
+    "b64afd357038e3baad5daeba66cb9a457399ce166d23bcb9a26c48f7df1a3e8a"
+)
+BONSAI_TOP_HEIGHT = 16
+BONSAI_REGULAR_HEIGHT = 9
+BONSAI_WOTS_CHAINS = 53
+BONSAI_WOTS_STEPS = 7
+
+
+def bonsai_public_key(k, s, mode):
+    """ZPQ-B2SB-160 key generation: the 40-byte public key from K, S and the
+    mode (0 regular, 1 high-volume), as in ZIP 274, "Key generation"."""
+
+    def secret(role):
+        mac = hashlib.blake2b(bytes([mode, role]) + BONSAI_PARAMETER_HASH, key=k)
+        return mac.digest()[:20]
+
+    def address(kind, first, second, third):
+        # Layer 2, tree 0: the top tree.
+        return struct.pack(">BQBIII", 2, 0, kind, first, second, third)
+
+    small = hashlib.blake2s(s + bytes(44))  # F and H
+    large = hashlib.blake2b(s + bytes(108))  # T
+
+    def tree_hash(prefix, adrs, *values):
+        state = prefix.copy()
+        state.update(adrs)
+        for value in values:
+            state.update(value)
+        return state.digest()[:20]
+
+    sk_seed, sk_prf = secret(0), secret(1)
+
+    def leaf(index):
+        ends = []
+        for chain in range(BONSAI_WOTS_CHAINS):
+            value = tree_hash(small, address(5, index, chain, 0), sk_seed)
+            for step in range(BONSAI_WOTS_STEPS):
+                value = tree_hash(small, address(0, index, chain, step), value)
+            ends.append(value)
+        return tree_hash(large, address(1, index, 0, 0), *ends)
+
+    def node(height, index):
+        if height == 0:
+            return leaf(index)
+        left, right = node(height - 1, 2 * index), node(height - 1, 2 * index + 1)
+        return tree_hash(small, address(2, 0, height, index), left, right)
+
+    if mode == 1:
+        return s + node(BONSAI_TOP_HEIGHT, 0)
+
+    # A regular key derives the right siblings above height 9.
+    root = node(BONSAI_REGULAR_HEIGHT, 0)
+    for height in range(BONSAI_REGULAR_HEIGHT, BONSAI_TOP_HEIGHT):
+        sibling = hashlib.blake2b(
+            s + address(2, 0, height, 1), key=sk_prf, person=b"ZPQPRNv1"
+        ).digest()[:20]
+        root = tree_hash(small, address(2, 0, height + 1, 0), root, sibling)
+    return s + root
 
 
 def public_key(scheme, values):
@@ -128,6 +196,9 @@ def public_key(scheme, values):
             values["SK.seed"], 0, par.h_m, values["PK.seed"], Address(par.d - 1, 0)
         )
         return values["PK.seed"] + pk_root
+    if scheme.startswith("ZPQ-B2SB-160-"):
+        mode = {"REGULAR": 0, "HIGH-VOLUME": 1}[scheme[len("ZPQ-B2SB-160-") :]]
+        return bonsai_public_key(values["K"], values["S"], mode)
     return None
 
 
