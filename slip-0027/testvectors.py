@@ -6,7 +6,7 @@ additionally need:
 
     pip install dilithium-py==1.5.1 kyber-py==1.2.0 slh-dsa==0.2.5
 
-Public key hashes are generated for ML-DSA, ML-KEM and SLH-DSA. They are
+Public key hashes are generated for ML-DSA, ML-KEM, SLH-DSA and SLH-BLAKE2s. They are
 omitted for XMSS, XMSS^MT and LMS.
 
 Usage:
@@ -19,6 +19,7 @@ import hmac
 import itertools
 import json
 import re
+import struct
 
 # BIP 39 seed of the mnemonic "all all all all all all all all all all all all"
 # with an empty passphrase. Also the master secret of the SLIP 21 test vectors.
@@ -34,6 +35,7 @@ REGISTRY = [
     ("SLH-DSA-{SHA2,SHAKE}-128{s,f}", ["SK.seed", "SK.prf", "PK.seed"], [16] * 3),
     ("SLH-DSA-{SHA2,SHAKE}-192{s,f}", ["SK.seed", "SK.prf", "PK.seed"], [24] * 3),
     ("SLH-DSA-{SHA2,SHAKE}-256{s,f}", ["SK.seed", "SK.prf", "PK.seed"], [32] * 3),
+    ("SLH-BLAKE2s-128f", ["SK.seed", "SK.prf", "PK.seed"], [16] * 3),
     ("XMSS-{SHA2,SHAKE256}_{10,16,20}_256", ["S_XMSS", "SK_PRF", "SEED"], [32] * 3),
     ("XMSS-{SHA2,SHAKE256}_{10,16,20}_192", ["S_XMSS", "SK_PRF", "SEED"], [24] * 3),
     (
@@ -104,6 +106,36 @@ def input_values(path, scheme):
 # Key generation of the schemes
 
 
+def slh_blake2s_128f_public_key(values):
+    """Compute just the top XMSS tree (layer 21, tree 0, height 3)."""
+    pk_seed = values["PK.seed"]
+
+    def hash_node(tag, kind, keypair, chain_or_height, step_or_index, data):
+        address = struct.pack(
+            "<HHQHHI", 21, kind, 0, keypair, chain_or_height, step_or_index
+        )
+        prefix = struct.pack("<I", len(tag)) + tag + pk_seed + address
+        return hashlib.blake2s(prefix + data).digest()[:16]
+
+    # Eight WOTS+ public keys, each with 35 chains of 15 steps.
+    nodes = []
+    for leaf in range(8):
+        ends = []
+        for chain in range(35):
+            x = hash_node(b"SLH-P/v0", 5, leaf, chain, 0, values["SK.seed"])
+            for step in range(15):
+                x = hash_node(b"SLH-F/v0", 0, leaf, chain, step, x)
+            ends.append(x)
+        nodes.append(hash_node(b"SLH-T/v0", 1, leaf, 0, 0, b"".join(ends)))
+
+    for height in range(1, 4):
+        nodes = [
+            hash_node(b"SLH-H/v0", 2, 0, height, i, nodes[2 * i] + nodes[2 * i + 1])
+            for i in range(len(nodes) // 2)
+        ]
+    return pk_seed + nodes[0]
+
+
 def public_key(scheme, values):
     """Returns the public key generated from the input values, or None."""
     if scheme.startswith("ML-DSA-"):
@@ -118,6 +150,8 @@ def public_key(scheme, values):
             values["d"] + values["z"]
         )
         return ek
+    if scheme == "SLH-BLAKE2s-128f":
+        return slh_blake2s_128f_public_key(values)
     if scheme.startswith("SLH-DSA-"):
         import slhdsa
         from slhdsa.lowlevel.addresses import Address

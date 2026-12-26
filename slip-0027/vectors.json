@@ -353,6 +353,21 @@
     "public_key_hash": "56d621219235fd8d57adad5248ddd65b996461bfe43c4d35b8bb4cfac7c99ceb"
   },
   {
+    "description": "SLH-BLAKE2s-128f",
+    "path": [
+      "SLIP-9999",
+      "0",
+      "SLH-BLAKE2s-128f"
+    ],
+    "scheme": "SLH-BLAKE2s-128f",
+    "input_values": {
+      "SK.seed": "59da16e68439b10e662c8517e22090c3",
+      "SK.prf": "2a55f72168f347bc266eb18328f71076",
+      "PK.seed": "e13e2c6f4b93ddcb75d446f7595dd9a0"
+    },
+    "public_key_hash": "45081498591feda52d3c6f9a52bfed248d586727f65c705e12cbad9bfbb61b25"
+  },
+  {
     "description": "XMSS-SHA2_10_256",
     "path": [
       "SLIP-9999",
