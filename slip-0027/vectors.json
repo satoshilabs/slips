@@ -2007,5 +2007,33 @@
       "I": "d993838b9f154003006246cb4ff4401f",
       "SEED": "a7c81492dd11803681e9e42d316c133694bfaa3083fd3819"
     }
+  },
+  {
+    "description": "ZPQ-B2SB-160-REGULAR",
+    "path": [
+      "SLIP-9999",
+      "0",
+      "ZPQ-B2SB-160-REGULAR"
+    ],
+    "scheme": "ZPQ-B2SB-160-REGULAR",
+    "input_values": {
+      "K": "3bfba7ca6a149b11ef11b476265374db1d4cfeb6902e747206d2632dceb65c841d9e15dc6e5c699b",
+      "S": "c7cc0d23067c0d92d4a5e70aee1d9d09cf85103b"
+    },
+    "public_key_hash": "7f9ec8a79e69da4073f6b47541614404358117925106dab9aa6f471b6b8ed7a1"
+  },
+  {
+    "description": "ZPQ-B2SB-160-HIGH-VOLUME",
+    "path": [
+      "SLIP-9999",
+      "0",
+      "ZPQ-B2SB-160-HIGH-VOLUME"
+    ],
+    "scheme": "ZPQ-B2SB-160-HIGH-VOLUME",
+    "input_values": {
+      "K": "bb985a631cafce5e8acde9ef312d3da026f1052c5926e10ca17b7e25babc13bb3c6bb1e91d9379d3",
+      "S": "432195fa0b1da587ae37dbbd0ac86d4295ecfe32"
+    },
+    "public_key_hash": "0b05305189da8cda28047af021c6598f8adca476e439b6f1ca9ca44e8a7e92e5"
   }
 ]
