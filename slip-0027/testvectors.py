@@ -6,8 +6,8 @@ additionally need:
 
     pip install dilithium-py==1.5.1 kyber-py==1.2.0 slh-dsa==0.2.5
 
-Public key hashes are generated for ML-DSA, ML-KEM, SLH-DSA and SLH-BLAKE2s. They are
-omitted for XMSS, XMSS^MT and LMS.
+Public key hashes are generated for ML-DSA, ML-KEM, SLH-DSA and Starknet-SLH-BLAKE2s-128f.
+They are omitted for XMSS, XMSS^MT and LMS.
 
 Usage:
 
@@ -35,7 +35,7 @@ REGISTRY = [
     ("SLH-DSA-{SHA2,SHAKE}-128{s,f}", ["SK.seed", "SK.prf", "PK.seed"], [16] * 3),
     ("SLH-DSA-{SHA2,SHAKE}-192{s,f}", ["SK.seed", "SK.prf", "PK.seed"], [24] * 3),
     ("SLH-DSA-{SHA2,SHAKE}-256{s,f}", ["SK.seed", "SK.prf", "PK.seed"], [32] * 3),
-    ("SLH-BLAKE2s-128f", ["SK.seed", "SK.prf", "PK.seed"], [16] * 3),
+    ("Starknet-SLH-BLAKE2s-128f", ["SK.seed", "SK.prf", "PK.seed"], [16] * 3),
     ("XMSS-{SHA2,SHAKE256}_{10,16,20}_256", ["S_XMSS", "SK_PRF", "SEED"], [32] * 3),
     ("XMSS-{SHA2,SHAKE256}_{10,16,20}_192", ["S_XMSS", "SK_PRF", "SEED"], [24] * 3),
     (
@@ -150,7 +150,7 @@ def public_key(scheme, values):
             values["d"] + values["z"]
         )
         return ek
-    if scheme == "SLH-BLAKE2s-128f":
+    if scheme == "Starknet-SLH-BLAKE2s-128f":
         return slh_blake2s_128f_public_key(values)
     if scheme.startswith("SLH-DSA-"):
         import slhdsa
