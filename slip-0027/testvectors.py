@@ -1,13 +1,24 @@
 #!/usr/bin/env python3
-"""Generates the SLIP 27 test vectors (vectors.json).
+r"""Generates the SLIP 27 test vectors (vectors.json).
 
 The input values need only the Python standard library. The public key hashes
 additionally need:
 
     pip install dilithium-py==1.5.1 kyber-py==1.2.0 slh-dsa==0.2.5
 
-Public key hashes are generated for ML-DSA, ML-KEM and SLH-DSA. They are
-omitted for XMSS, XMSS^MT and LMS.
+and a shared library built from https://github.com/algorand/falcon (v0.2.0, commit
+19f1857, with its default config.h where FALCON_FPEMU=1 and FALCON_KG_CHACHA20
+is unset):
+
+    cc -shared -fPIC -O3 -o libfalcon_det.so \
+        codec.c common.c deterministic512.c deterministic1024.c \
+        falcon.c fft.c fpr.c keygen.c rng.c shake.c sign.c vrfy.c
+
+Set FALCON_DET_LIB to the path of the library if it is not on the dynamic
+linker's search path or is not named libfalcon_det.so (e.g., on macOS).
+
+Public key hashes are generated for ML-DSA, ML-KEM, SLH-DSA and FALCON-DET.
+They are omitted for XMSS, XMSS^MT and LMS.
 
 Usage:
 
@@ -48,6 +59,7 @@ REGISTRY = [
     ),
     ("LMS_{SHA256,SHAKE}_M32_H{5,10,15,20,25}_W{1,2,4,8}", ["I", "SEED"], [16, 32]),
     ("LMS_{SHA256,SHAKE}_M24_H{5,10,15,20,25}_W{1,2,4,8}", ["I", "SEED"], [16, 24]),
+    ("FALCON-DET-{512,1024}", ["seed"], [32]),
 ]
 
 
@@ -128,6 +140,31 @@ def public_key(scheme, values):
             values["SK.seed"], 0, par.h_m, values["PK.seed"], Address(par.d - 1, 0)
         )
         return values["PK.seed"] + pk_root
+    if scheme.startswith("FALCON-DET-"):
+        import ctypes
+        import os
+
+        lib = ctypes.CDLL(os.environ.get("FALCON_DET_LIB") or "libfalcon_det.so")
+        n = int(scheme[len("FALCON-DET-") :])
+        priv_size, pub_size = {512: (1281, 897), 1024: (2305, 1793)}[n]
+        rng = (ctypes.c_uint64 * 26)()
+        seed = values["seed"]
+        seed_buf = ctypes.create_string_buffer(seed, len(seed))
+        lib.shake256_init_prng_from_seed.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_size_t,
+        ]
+        lib.shake256_init_prng_from_seed.restype = None
+        lib.shake256_init_prng_from_seed(rng, seed_buf, len(seed))
+        privkey = ctypes.create_string_buffer(priv_size)
+        pubkey = ctypes.create_string_buffer(pub_size)
+        keygen = getattr(lib, f"falcon_det{n}_keygen")
+        keygen.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p]
+        keygen.restype = ctypes.c_int
+        rc = keygen(rng, privkey, pubkey)
+        assert rc == 0, f"falcon_det{n}_keygen failed with {rc}"
+        return pubkey.raw
     return None
 
 
